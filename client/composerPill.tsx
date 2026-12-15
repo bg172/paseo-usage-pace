@@ -87,12 +87,12 @@ function useNativeFrame(anchor: RefObject<View | null>, color: string | null): P
   const [frame, setFrame] = useState<PillFrame | null>(null);
   useEffect(() => {
     if (Platform.OS === "web" || !color) return;
-    let reported = false;
+    let lastReport = "";
     const apply = () => {
       const result = paintNativePill(anchor.current, PILL_TEXT);
       setFrame((current) => (JSON.stringify(current) === JSON.stringify(result.frame) ? current : result.frame));
-      if (!reported) {
-        reported = true;
+      if (lastReport !== result.report) {
+        lastReport = result.report;
         report({ report: `${Platform.OS} ${result.report}`.slice(0, 500) }).catch(() => {});
       }
     };

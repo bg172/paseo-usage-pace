@@ -24,7 +24,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test shared/pace.test.ts server/command.test.ts"
+    "test": "node --experimental-strip-types --test shared/pace.test.ts server/command.test.ts client/native.test.ts"
   },
   "devDependencies": {
     "@getpaseo/client": "0.18.2",

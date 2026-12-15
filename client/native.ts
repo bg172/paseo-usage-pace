@@ -36,23 +36,37 @@ const describe = (rect: Rect | undefined) =>
 export function paintNativePill(node: unknown, textColor: string): NativePaint {
   try {
     const anchor = node as NativeNode | null;
-    const slot = anchor?.parentElement;
-    const pill = slot?.parentElement;
     const own = anchor?.getBoundingClientRect?.();
-    const slotRect = slot?.getBoundingClientRect?.();
-    const rect = pill?.getBoundingClientRect?.();
-    const report = `anchor ${describe(own)} slot ${describe(slotRect)} pill ${describe(rect)} setNativeProps ${typeof slot?.setNativeProps}`;
-    const plausible =
-      own && slotRect && rect && slotRect.width <= 18 && rect.height >= 20 && rect.height <= 56 && rect.width > slotRect.width + 16;
-    if (!plausible || typeof slot?.setNativeProps !== "function") return { frame: null, report };
-    slot.setNativeProps({ style: { overflow: "visible" } });
-    const siblings = Array.from(pill?.children ?? []);
+    if (!own || own.width > 24 || own.height > 24) return { frame: null, report: "anchor unavailable" };
+    // Paseo 0.21 wraps custom icons in several 14/16px views. Find the
+    // nearest pill by its bounds instead of assuming exactly two parents.
+    const wrappers: NativeNode[] = [];
+    const bounds: string[] = [];
+    let pill = anchor?.parentElement;
+    let rect: Rect | undefined;
+    for (let depth = 0; pill && depth < 8; depth += 1) {
+      rect = pill.getBoundingClientRect?.();
+      bounds.push(describe(rect));
+      if (rect && rect.height >= 24 && rect.height <= 56 && rect.width > own.width + 16 && rect.width <= 320) break;
+      // Do not escape into the composer or another large surface.
+      if (rect && (rect.height > 56 || rect.width > 320)) { pill = null; break; }
+      wrappers.push(pill);
+      pill = pill.parentElement;
+      rect = undefined;
+    }
+    const report = `anchor ${describe(own)} ancestors ${bounds.join(" > ")}`;
+    if (!pill || !rect || wrappers.some((node) => typeof node.setNativeProps !== "function")) {
+      return { frame: null, report };
+    }
+    for (const wrapper of wrappers) wrapper.setNativeProps!({ style: { overflow: "visible" } });
+    const slot = wrappers[wrappers.length - 1] ?? anchor;
+    const siblings = Array.from(pill.children ?? []);
     for (const sibling of siblings) {
       if (sibling !== slot) sibling.setNativeProps?.({ style: { color: textColor } });
     }
     return {
       frame: { left: rect.x - own.x, top: rect.y - own.y, width: rect.width, height: rect.height },
-      report: `${report} figli ${siblings.length}`,
+      report: `${report} painted ${Math.round(rect.width)}x${Math.round(rect.height)} figli ${siblings.length}`,
     };
   } catch (error) {
     return { frame: null, report: `errore ${error instanceof Error ? error.message : String(error)}` };
