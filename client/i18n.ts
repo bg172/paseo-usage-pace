@@ -51,7 +51,7 @@ export const messages = defineTranslations({
         errorText: "No provider with usage limits was found. Check that Paseo is open, then tap Retry.",
       },
       error: {
-        not_installed: "Paseo is not installed on this Mac.",
+        not_installed: "The Paseo usage command could not be found on this computer.",
         timeout: "Paseo did not respond in time. Try again shortly.",
         command_failed: "Could not read usage from Paseo.",
         bad_output: "Paseo's data is not in the expected format.",
@@ -116,7 +116,7 @@ export const messages = defineTranslations({
         errorText: "Non ho trovato nessun provider con i limiti di consumo. Controlla che Paseo sia aperto, poi premi Riprova.",
       },
       error: {
-        not_installed: "Paseo non risulta installato su questo Mac.",
+        not_installed: "Non trovo il comando di Paseo per leggere i consumi su questo computer.",
         timeout: "Paseo non ha risposto in tempo. Riprova tra poco.",
         command_failed: "Non sono riuscito a leggere i consumi da Paseo.",
         bad_output: "I dati di Paseo non sono nel formato atteso.",
@@ -181,7 +181,7 @@ export const messages = defineTranslations({
         errorText: "No he encontrado ningún proveedor con límites de consumo. Comprueba que Paseo esté abierto y luego toca Reintentar.",
       },
       error: {
-        not_installed: "Paseo no está instalado en este Mac.",
+        not_installed: "No se encuentra el comando de Paseo para leer el uso en este equipo.",
         timeout: "Paseo no ha respondido a tiempo. Inténtalo de nuevo en un momento.",
         command_failed: "No he podido leer los consumos desde Paseo.",
         bad_output: "Los datos de Paseo no tienen el formato esperado.",
@@ -246,7 +246,7 @@ export const messages = defineTranslations({
         errorText: "Aucun fournisseur avec des limites de consommation n'a été trouvé. Vérifie que Paseo est ouvert, puis touche Réessayer.",
       },
       error: {
-        not_installed: "Paseo n'est pas installé sur ce Mac.",
+        not_installed: "La commande Paseo de lecture de l’utilisation est introuvable sur cet ordinateur.",
         timeout: "Paseo n'a pas répondu à temps. Réessaie dans un instant.",
         command_failed: "Impossible de lire la consommation depuis Paseo.",
         bad_output: "Les données de Paseo ne sont pas au format attendu.",
@@ -311,7 +311,7 @@ export const messages = defineTranslations({
         errorText: "Es wurde kein Anbieter mit Verbrauchslimits gefunden. Prüfe, ob Paseo geöffnet ist, und tippe dann auf Erneut versuchen.",
       },
       error: {
-        not_installed: "Paseo ist auf diesem Mac nicht installiert.",
+        not_installed: "Der Paseo-Befehl zum Lesen der Nutzung wurde auf diesem Computer nicht gefunden.",
         timeout: "Paseo hat nicht rechtzeitig geantwortet. Versuche es gleich noch einmal.",
         command_failed: "Der Verbrauch konnte nicht aus Paseo gelesen werden.",
         bad_output: "Die Daten von Paseo haben nicht das erwartete Format.",
@@ -376,7 +376,7 @@ export const messages = defineTranslations({
         errorText: "Nenhum provedor com limites de consumo foi encontrado. Verifique se o Paseo está aberto e toque em Tentar de novo.",
       },
       error: {
-        not_installed: "O Paseo não está instalado neste Mac.",
+        not_installed: "Não foi encontrado o comando do Paseo para ler o uso neste computador.",
         timeout: "O Paseo não respondeu a tempo. Tente de novo daqui a pouco.",
         command_failed: "Não consegui ler os consumos do Paseo.",
         bad_output: "Os dados do Paseo não estão no formato esperado.",
@@ -441,7 +441,7 @@ export const messages = defineTranslations({
         errorText: "利用上限のあるプロバイダーが見つかりませんでした。Paseoが開いているか確認し、再試行をタップしてください。",
       },
       error: {
-        not_installed: "このMacにPaseoがインストールされていません。",
+        not_installed: "このコンピューターで利用状況を読み取るPaseoコマンドが見つかりません。",
         timeout: "Paseoの応答がタイムアウトしました。しばらくしてから再試行してください。",
         command_failed: "Paseoから利用量を読み取れませんでした。",
         bad_output: "Paseoのデータが想定した形式ではありません。",
@@ -506,7 +506,7 @@ export const messages = defineTranslations({
         errorText: "没有找到带用量限制的服务商。请确认 Paseo 已打开，然后点击重试。",
       },
       error: {
-        not_installed: "此 Mac 上未安装 Paseo。",
+        not_installed: "在此计算机上找不到用于读取用量的 Paseo 命令。",
         timeout: "Paseo 未及时响应。请稍后重试。",
         command_failed: "无法从 Paseo 读取用量。",
         bad_output: "Paseo 的数据格式不符合预期。",
@@ -571,7 +571,7 @@ export const messages = defineTranslations({
         errorText: "사용 한도가 있는 제공자를 찾지 못했습니다. Paseo가 열려 있는지 확인한 뒤 다시 시도를 누르세요.",
       },
       error: {
-        not_installed: "이 Mac에 Paseo가 설치되어 있지 않습니다.",
+        not_installed: "이 컴퓨터에서 사용량을 읽는 Paseo 명령을 찾을 수 없습니다.",
         timeout: "Paseo가 제때 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
         command_failed: "Paseo에서 사용량을 읽지 못했습니다.",
         bad_output: "Paseo 데이터가 예상한 형식이 아닙니다.",
@@ -636,7 +636,7 @@ export const messages = defineTranslations({
         errorText: "Не найдено ни одного провайдера с лимитами использования. Проверьте, что Paseo открыт, и нажмите «Повторить».",
       },
       error: {
-        not_installed: "Paseo не установлен на этом Mac.",
+        not_installed: "На этом компьютере не найдена команда Paseo для чтения использования.",
         timeout: "Paseo не ответил вовремя. Повторите попытку чуть позже.",
         command_failed: "Не удалось прочитать использование из Paseo.",
         bad_output: "Данные Paseo не в ожидаемом формате.",
@@ -701,7 +701,7 @@ export const messages = defineTranslations({
         errorText: "Er is geen aanbieder met gebruikslimieten gevonden. Controleer of Paseo open is en tik daarna op Opnieuw.",
       },
       error: {
-        not_installed: "Paseo is niet geïnstalleerd op deze Mac.",
+        not_installed: "De Paseo-opdracht om het gebruik te lezen is niet gevonden op deze computer.",
         timeout: "Paseo heeft niet op tijd gereageerd. Probeer het zo opnieuw.",
         command_failed: "Gebruik kan niet uit Paseo worden gelezen.",
         bad_output: "De gegevens van Paseo hebben niet het verwachte formaat.",
@@ -766,7 +766,7 @@ export const messages = defineTranslations({
         errorText: "Nie znaleziono dostawcy z limitami zużycia. Sprawdź, czy Paseo jest otwarte, a potem dotknij Ponów.",
       },
       error: {
-        not_installed: "Paseo nie jest zainstalowane na tym Macu.",
+        not_installed: "Nie znaleziono polecenia Paseo do odczytu zużycia na tym komputerze.",
         timeout: "Paseo nie odpowiedziało na czas. Spróbuj ponownie za chwilę.",
         command_failed: "Nie udało się odczytać zużycia z Paseo.",
         bad_output: "Dane z Paseo nie mają oczekiwanego formatu.",
@@ -831,7 +831,7 @@ export const messages = defineTranslations({
         errorText: "Kullanım sınırı olan bir sağlayıcı bulunamadı. Paseo'nun açık olduğunu kontrol edip Yeniden dene'ye dokun.",
       },
       error: {
-        not_installed: "Paseo bu Mac'te kurulu değil.",
+        not_installed: "Bu bilgisayarda kullanımı okuyan Paseo komutu bulunamadı.",
         timeout: "Paseo zamanında yanıt vermedi. Biraz sonra yeniden dene.",
         command_failed: "Kullanım bilgisi Paseo'dan okunamadı.",
         bad_output: "Paseo verisi beklenen biçimde değil.",

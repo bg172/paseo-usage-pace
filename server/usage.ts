@@ -1,4 +1,4 @@
-// Dati di consumo di tutti i provider configurati su questo Mac.
+// Dati di consumo di tutti i provider configurati su questo computer.
 // Fonte: il comando `paseo usage ls --json`, cioe' la stessa lettura che usa Paseo per il suo
 // pannello Usage. Il plugin non tocca credenziali, Portachiavi o endpoint dei provider.
 // Scelta: il plugin non ha un metodo tipizzato nell'SDK per leggere i report di consumo
@@ -9,6 +9,7 @@
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
+import { paseoCommands, type PaseoCommand } from "./command";
 import { z } from "zod";
 import type {
   ProviderProblem,
@@ -27,13 +28,6 @@ const EXTRA_PATH = [
   "/usr/local/bin",
   "/usr/bin",
   "/bin",
-];
-// Il primo percorso che esiste vince; "paseo" da PATH e' l'ultimo fallback.
-const PASEO_CANDIDATES = [
-  join(homedir(), ".local", "bin", "paseo"),
-  "/opt/homebrew/bin/paseo",
-  "/usr/local/bin/paseo",
-  "paseo",
 ];
 
 const WindowSchema = z.object({
@@ -100,17 +94,22 @@ type RunResult = { ok: true; stdout: string } | { ok: false; error: RitmoError }
 
 // `--refresh` (da `paseo usage ls --help`): rilegge l'uso dai provider invece di usare la cache
 // dell'host Paseo. Senza il flag il CLI puo' restituire dati gia' in cache lato Paseo.
-function runPaseoUsage(refresh: boolean, candidates: string[] = PASEO_CANDIDATES): Promise<RunResult> {
-  const [bin, ...rest] = candidates;
-  const args = ["usage", "ls", "--json", ...(refresh ? ["--refresh"] : [])];
+function runPaseoUsage(refresh: boolean, candidates: PaseoCommand[] = paseoCommands()): Promise<RunResult> {
+  const [command, ...rest] = candidates;
+  const args = [...command.prefix, "usage", "ls", "--json", ...(refresh ? ["--refresh"] : [])];
   return new Promise((resolve) => {
     execFile(
-      bin,
+      command.bin,
       args,
       {
         timeout: COMMAND_TIMEOUT_MS,
         maxBuffer: MAX_OUTPUT_BYTES,
-        env: { ...process.env, PATH: [process.env.PATH ?? "", ...EXTRA_PATH].join(delimiter) },
+        windowsHide: true,
+        env: {
+          ...process.env,
+          PATH: [process.env.PATH ?? "", ...EXTRA_PATH].join(delimiter),
+          ...(command.electron ? { ELECTRON_RUN_AS_NODE: "1", PASEO_NODE_ENV: "production" } : {}),
+        },
       },
       (error, stdout) => {
         if (!error) {
@@ -125,7 +124,7 @@ function runPaseoUsage(refresh: boolean, candidates: string[] = PASEO_CANDIDATES
         if (code === "ENOENT") {
           resolve({
             ok: false,
-            error: { code: "not_installed", message: "Paseo is not installed on this Mac." },
+            error: { code: "not_installed", message: "The Paseo usage command could not be found on this computer." },
           });
           return;
         }
