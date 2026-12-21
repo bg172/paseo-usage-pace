@@ -30,7 +30,7 @@ export interface NativePaint {
   report: string;
 }
 
-/** Altezza della pillola dopo averla assottigliata. */
+/** SOLO TELEFONO NATIVO (non tocca desktop/web): altezza della pillola assottigliata per Xiaomi Poco 7. */
 // 22 tagliava il quarto superiore del testo sul telefono (21 dicembre 2026): 28 con margine verticale 2.
 export const SLIM_HEIGHT = 22;
 /** Spinta verso il basso del testo (stessa dimensione, un po' piu' in basso). */
