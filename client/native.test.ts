@@ -53,3 +53,16 @@ test("missing pill never expands the mesh onto the composer", () => {
   assert.deepEqual(slot.writes, []);
   assert.deepEqual(composer.writes, []);
 });
+
+test("a 22 px pill is still found and takes the height of the neighbouring subagent button", () => {
+  const anchor = node(127, 675, 14, 14);
+  const slot = nest(anchor, node(126, 674, 16, 16));
+  const pill = nest(slot, node(118, 672, 128, 22));
+  const row = nest(pill, node(16, 672, 237, 22));
+  const button = node(16, 672, 100, 32);
+  button.parentElement = row;
+  row.children.push(button);
+  const result = paintNativePill(anchor, "#14141a");
+  assert.deepEqual(result.frame, { left: -9, top: -3, width: 128, height: 32 });
+  assert.deepEqual(pill.writes, [{ height: 32, minHeight: 32, borderRadius: 16 }]);
+});

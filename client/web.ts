@@ -9,6 +9,9 @@ import { PILL_GLOW } from "../shared/pace";
 
 interface DomElement {
   closest(selector: string): DomElement | null;
+  parentElement: DomElement | null;
+  children: ArrayLike<DomElement>;
+  getBoundingClientRect(): { width: number; height: number };
   setAttribute(name: string, value: string): void;
   removeAttribute(name: string): void;
   prepend(child: DomElement): void;
@@ -17,7 +20,7 @@ interface DomElement {
   className: string;
   id: string;
   textContent: string;
-  style: { setProperty(name: string, value: string): void };
+  style: { setProperty(name: string, value: string): void; removeProperty(name: string): void };
 }
 
 interface DomDocument {
@@ -75,7 +78,24 @@ export function paintPill(node: unknown, colors: readonly [string, string, strin
   pill.setAttribute(ATTR, "");
   pill.prepend(mesh);
 
+  // Gemella del bottone "N subagent": se l'altezza differisce, copia altezza e raggio dal bottone reale.
+  // Se sono gia' uguali (design originale) non si tocca nulla.
+  const copied: string[] = [];
+  const twin = Array.from(pill.parentElement?.children ?? []).find((node) => node !== pill && node.getBoundingClientRect().width > 40 && node.getBoundingClientRect().height > 16);
+  if (twin) {
+    const own = pill.getBoundingClientRect().height;
+    const wanted = twin.getBoundingClientRect().height;
+    if (Math.abs(own - wanted) > 1) {
+      const radius = (globalThis as unknown as { getComputedStyle?(node: DomElement): { borderRadius: string } }).getComputedStyle?.(twin).borderRadius;
+      for (const [name, value] of [["height", `${wanted}px`], ["min-height", `${wanted}px`], ...(radius ? [["border-radius", radius]] : [])] as const) {
+        pill.style.setProperty(name, value);
+        copied.push(name);
+      }
+    }
+  }
+
   return () => {
+    for (const name of copied) pill.style.removeProperty(name);
     mesh.remove();
     pill.removeAttribute(ATTR);
   };

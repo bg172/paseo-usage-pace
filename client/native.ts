@@ -30,6 +30,11 @@ export interface NativePaint {
   report: string;
 }
 
+// Altezza minima accettata per la pillola. Era 24: una pillola alta 22 (altezza forzata dalle versioni
+// precedenti, che setNativeProps lascia sul nodo) non veniva piu' riconosciuta, il fondo verde spariva e il testo
+// restava col colore del tema (chiaro/grigio su scuro).
+const MIN_PILL_HEIGHT = 16;
+
 const describe = (rect: Rect | undefined) =>
   rect ? `${Math.round(rect.x)},${Math.round(rect.y)} ${Math.round(rect.width)}x${Math.round(rect.height)}` : "?";
 
@@ -47,7 +52,7 @@ export function paintNativePill(node: unknown, textColor: string): NativePaint {
     for (let depth = 0; pill && depth < 8; depth += 1) {
       rect = pill.getBoundingClientRect?.();
       bounds.push(describe(rect));
-      if (rect && rect.height >= 24 && rect.height <= 56 && rect.width > own.width + 16 && rect.width <= 320) break;
+      if (rect && rect.height >= MIN_PILL_HEIGHT && rect.height <= 56 && rect.width > own.width + 16 && rect.width <= 320) break;
       // Do not escape into the composer or another large surface.
       if (rect && (rect.height > 56 || rect.width > 320)) { pill = null; break; }
       wrappers.push(pill);
@@ -59,14 +64,25 @@ export function paintNativePill(node: unknown, textColor: string): NativePaint {
       return { frame: null, report };
     }
     for (const wrapper of wrappers) wrapper.setNativeProps!({ style: { overflow: "visible" } });
+    // Gemella del bottone "N subagent" accanto: stessa altezza e ovale pieno, letti dal nodo reale (non costanti).
+    const twin = Array.from(pill.parentElement?.children ?? []).find((node) => {
+      if (node === pill) return false;
+      const box = node.getBoundingClientRect?.();
+      return !!box && box.height >= MIN_PILL_HEIGHT && box.height <= 56 && box.width > 40;
+    });
+    const twinHeight = twin?.getBoundingClientRect?.().height;
+    const height = twinHeight ?? rect.height;
+    if (twinHeight !== undefined && Math.abs(twinHeight - rect.height) > 0.5) {
+      pill.setNativeProps?.({ style: { height: twinHeight, minHeight: twinHeight, borderRadius: twinHeight / 2 } });
+    }
     const slot = wrappers[wrappers.length - 1] ?? anchor;
     const siblings = Array.from(pill.children ?? []);
     for (const sibling of siblings) {
       if (sibling !== slot) sibling.setNativeProps?.({ style: { color: textColor } });
     }
     return {
-      frame: { left: rect.x - own.x, top: rect.y - own.y, width: rect.width, height: rect.height },
-      report: `${report} painted ${Math.round(rect.width)}x${Math.round(rect.height)} figli ${siblings.length}`,
+      frame: { left: rect.x - own.x, top: rect.y - own.y, width: rect.width, height },
+      report: `${report} painted ${Math.round(rect.width)}x${Math.round(rect.height)} twin ${twinHeight === undefined ? "?" : Math.round(twinHeight)} figli ${siblings.length}`,
     };
   } catch (error) {
     return { frame: null, report: `errore ${error instanceof Error ? error.message : String(error)}` };
