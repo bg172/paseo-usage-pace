@@ -54,6 +54,9 @@ function ProviderIcon({ svg, size, color }: { svg: string | null; size: number; 
  */
 function PaceIcon({ color, iconSvg, size, fallback }: { color: string | null; iconSvg: string | null; size: number; fallback: string }) {
   const anchor = useRef<View>(null);
+  const report = useRpc(paintReportRpc);
+  const reportRef = useRef(report);
+  reportRef.current = report;
   const [painted, setPainted] = useState(false);
   // Telefono: il testo ha il colore che l'app da' al bottone (props.color, lo stesso del bottone "N subagent"
   // accanto: segue tema chiaro e scuro). Il fondo verde pieno solo se quel testo vi resta leggibile (contrasto >= 4.5);
@@ -64,7 +67,7 @@ function PaceIcon({ color, iconSvg, size, fallback }: { color: string | null; ic
   const nativeFrame = useNativeFrame(anchor, color, native ? fallback : PILL_TEXT, native && solid);
   const frame = solid ? nativeFrame : null;
   useLayoutEffect(() => {
-    const undo = color ? paintPill(anchor.current, meshColors(color)) : null;
+    const undo = color ? paintPill(anchor.current, meshColors(color), (message) => { reportRef.current({ report: message.slice(0, 500) }).catch(() => {}); }) : null;
     setPainted(undo !== null);
     return () => undo?.();
   }, [color]);

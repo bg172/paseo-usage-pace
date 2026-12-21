@@ -58,7 +58,7 @@ const CSS = `
 
 /** Dipinge la pillola che contiene `node`. Ritorna la pulizia, oppure null se non e' possibile. */
 /** Il bottone piu' alto tra i fratelli (salendo fino a 4 livelli: la pillola puo' avere un contenitore proprio). */
-function findTwin(pill: DomElement): DomElement | null {
+function findTwin(pill: DomElement): { twin: DomElement | null; heights: number[] } {
   let from: DomElement = pill;
   for (let depth = 0; depth < 4 && from.parentElement; depth += 1) {
     const parent: DomElement = from.parentElement;
@@ -67,13 +67,13 @@ function findTwin(pill: DomElement): DomElement | null {
       .map((node) => ({ node, height: node.getBoundingClientRect().height, width: node.getBoundingClientRect().width }))
       .filter((item) => item.height > 16 && item.height <= 96 && item.width > 40)
       .sort((x, y) => y.height - x.height)[0];
-    if (found) return found.node;
+    if (found) return { twin: found.node, heights: Array.from(parent.querySelectorAll('button,[role="button"]')).filter((n) => n !== pill && !pill.contains(n) && !n.contains(pill)).map((n) => Math.round(n.getBoundingClientRect().height)) };
     from = parent;
   }
-  return null;
+  return { twin: null, heights: [] };
 }
 
-export function paintPill(node: unknown, colors: readonly [string, string, string]): (() => void) | null {
+export function paintPill(node: unknown, colors: readonly [string, string, string], onReport?: (message: string) => void): (() => void) | null {
   if (Platform.OS !== "web") return null;
   const doc = (globalThis as unknown as { document?: DomDocument }).document;
   const element = node as DomElement | null;
@@ -100,20 +100,37 @@ export function paintPill(node: unknown, colors: readonly [string, string, strin
   // Gemella dei bottoni accanto ("N heartbeat", "N subagent"): altezza, raggio e corpo del testo copiati dal piu'
   // alto, dal bottone reale. Si riapplica ogni secondo perche' l'app puo' ridisegnare il pulsante (e perche' alla
   // prima passata il layout puo' non essere pronto). Se le misure sono gia' uguali non si tocca nulla.
-  const OWN = ["height", "min-height", "border-radius", "--up-fs", "align-items"];
+  const OWN = ["height", "min-height", "max-height", "box-sizing", "border-radius", "--up-fs", "align-items", "align-self"];
+  const read = (node: DomElement) => (globalThis as unknown as { getComputedStyle?(node: DomElement): { borderRadius: string; fontSize: string; height: string; boxSizing: string } }).getComputedStyle?.(node);
+  let lastSignature = "";
+  let lastLogAt = 0;
+  const log = (message: string) => {
+    const now = Date.now();
+    if (!onReport || message === lastSignature || now - lastLogAt < 10_000) return;
+    lastSignature = message;
+    lastLogAt = now;
+    onReport(message);
+  };
   const sync = () => {
-    const twin = findTwin(pill);
-    if (!twin) return;
-    const wanted = twin.getBoundingClientRect().height;
+    const { twin, heights } = findTwin(pill);
+    const mine = read(pill);
     const own = pill.getBoundingClientRect().height;
-    const css = (globalThis as unknown as { getComputedStyle?(node: DomElement): { borderRadius: string; fontSize: string } }).getComputedStyle?.(twin);
-    if (Math.abs(own - wanted) > 1) {
-      pill.style.setProperty("height", `${wanted}px`, "important");
-      pill.style.setProperty("min-height", `${wanted}px`, "important");
-      pill.style.setProperty("align-items", "center", "important");
-      if (css?.borderRadius) pill.style.setProperty("border-radius", css.borderRadius, "important");
-      if (css?.fontSize) pill.style.setProperty("--up-fs", css.fontSize);
-    }
+    const head = `web pill h=${Math.round(own)} css=${mine?.height ?? "?"} box=${mine?.boxSizing ?? "?"} r=${mine?.borderRadius ?? "?"} fs=${mine?.fontSize ?? "?"} parentH=${Math.round(pill.parentElement?.getBoundingClientRect().height ?? 0)} cands=[${heights.join(",")}]`;
+    if (!twin) return log(`${head} twin=none applied=none (no sibling button found)`);
+    const wanted = twin.getBoundingClientRect().height;
+    const css = read(twin);
+    if (Math.abs(own - wanted) <= 1) return log(`${head} twin=${Math.round(wanted)} applied=none (same height)`);
+    // border-box: l'altezza misurata comprende bordo e padding; max-height/align-self: il contenitore non deve ridurla.
+    pill.style.setProperty("box-sizing", "border-box", "important");
+    pill.style.setProperty("height", `${wanted}px`, "important");
+    pill.style.setProperty("min-height", `${wanted}px`, "important");
+    pill.style.setProperty("max-height", "none", "important");
+    pill.style.setProperty("align-self", "center", "important");
+    pill.style.setProperty("align-items", "center", "important");
+    if (css?.borderRadius) pill.style.setProperty("border-radius", css.borderRadius, "important");
+    if (css?.fontSize) pill.style.setProperty("--up-fs", css.fontSize);
+    const after = Math.round(pill.getBoundingClientRect().height);
+    log(`${head} twin=${Math.round(wanted)} applied=h${Math.round(wanted)},r=${css?.borderRadius ?? "?"},fs=${css?.fontSize ?? "?"} after=${after}${Math.abs(after - wanted) > 1 ? " NOT-TAKEN" : ""}`);
   };
   sync();
   const timer = setInterval(sync, 1000);
