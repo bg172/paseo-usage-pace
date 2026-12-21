@@ -15,6 +15,7 @@ import { messages } from "./i18n";
 import { MeshFill } from "./MeshFill";
 import { paintNativePill, type PillFrame } from "./native";
 import { RitmoView } from "./RitmoView";
+import { setPillRefresh } from "./pillRefresh";
 import { pickFooterWindow, windowTag } from "./useRitmo";
 import { paintPill, PILL_TEXT } from "./web";
 
@@ -159,7 +160,7 @@ export function contributeComposerPill(client: PluginClientContext): () => void 
         client.rpc(ritmoUsageRpc, {}),
         client.rpc(ritmoConfigGetRpc, {}),
       ]);
-      const choice = pickFooterWindow(usage.providers, config.config);
+      const choice = pickFooterWindow(usage.providers, config.config, "pill");
       const remaining = choice?.window.remainingPct ?? null;
       label =
         choice && remaining !== null
@@ -191,6 +192,7 @@ export function contributeComposerPill(client: PluginClientContext): () => void 
     for (const pill of pills.values()) pill.update({ label });
   };
 
+  setPillRefresh(() => void refresh());
   void refresh();
   const timer = setInterval(() => void refresh(), REFRESH_MS);
 
@@ -218,6 +220,7 @@ export function contributeComposerPill(client: PluginClientContext): () => void 
 
   return () => {
     stopped = true;
+    setPillRefresh(null);
     clearInterval(timer);
     lifetime.abort();
     for (const pill of pills.values()) pill.remove();

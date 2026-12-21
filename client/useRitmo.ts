@@ -1,3 +1,4 @@
+import { triggerPillRefresh } from "./pillRefresh";
 import { useRpc } from "@getpaseo/plugin/client";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -70,12 +71,13 @@ export function useRitmoConfig() {
     mutationFn: (next: RitmoConfig) => setConfig(next),
     onSuccess: (result) => {
       queryClient.setQueryData(CONFIG_KEY, result);
+      triggerPillRefresh();
     },
   });
   const saveError: SaveError | null =
     mutation.data?.error?.code ?? (mutation.isError ? "save_failed" : null);
   return {
-    config: query.data?.config ?? { footer: null },
+    config: query.data?.config ?? { footer: null, pill: null },
     save: (next: RitmoConfig) => mutation.mutate(next),
     saving: mutation.isPending,
     saveError,
@@ -101,10 +103,14 @@ export interface FooterChoice {
 export function pickFooterWindow(
   providers: readonly ProviderUsage[],
   config: RitmoConfig,
+  slot: "footer" | "pill" = "footer",
 ): FooterChoice | null {
-  if (config.footer) {
-    const provider = providers.find((p) => p.id === config.footer?.providerId);
-    const window = provider?.windows.find((w) => w.id === config.footer?.windowId);
+  // La pillola ha la sua scelta; se manca o non esiste piu' segue quella del footer.
+  const pins = slot === "pill" ? [config.pill, config.footer] : [config.footer];
+  for (const pin of pins) {
+    if (!pin) continue;
+    const provider = providers.find((p) => p.id === pin.providerId);
+    const window = provider?.windows.find((w) => w.id === pin.windowId);
     if (provider && window) return { provider, window };
   }
   // Ordine fisso per nome (Claude, Codex...), cosi' la scelta di default non cambia da sola.

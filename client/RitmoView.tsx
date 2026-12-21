@@ -70,7 +70,9 @@ function PinButton({
   label,
   onPress,
   theme,
+  icon = "Pin",
 }: {
+  icon?: string;
   pinned: boolean;
   label: string;
   onPress: () => void;
@@ -93,7 +95,7 @@ function PinButton({
       }}
     >
       <Icon
-        name="Pin"
+        name={icon as "Pin"}
         size={20}
         color={pinned ? theme.colors.foreground : theme.colors.foregroundMuted}
       />
@@ -107,12 +109,18 @@ function WindowBlock({
   theme,
   pinned,
   onPin,
+  pillPinned,
+  onPinPill,
+  pillOnly,
 }: {
+  pillOnly: boolean;
   win: UsageWindow;
   now: number;
   theme: Theme;
   pinned: boolean;
   onPin: () => void;
+  pillPinned: boolean;
+  onPinPill: () => void;
 }) {
   const { t, locale } = useTranslation(messages);
   const used = win.usedPct === null ? null : Math.max(0, win.usedPct);
@@ -164,6 +172,18 @@ function WindowBlock({
             : t("common.remaining", { percent: Math.round(Math.max(0, 100 - used)) })}
         </Text>
         <PinButton
+          icon={pillOnly ? "Pin" : "MessageSquare"}
+          pinned={pillPinned}
+          theme={theme}
+          onPress={onPinPill}
+          label={
+            pillPinned
+              ? t("card.pillShown", { label: win.label })
+              : t("card.pillShow", { label: win.label })
+          }
+        />
+        {!pillOnly && (
+        <PinButton
           pinned={pinned}
           theme={theme}
           onPress={onPin}
@@ -173,6 +193,7 @@ function WindowBlock({
               : t("card.pinShow", { label: win.label })
           }
         />
+        )}
       </View>
       <View style={{ flexDirection: "row" }}>
         <PaceBar
@@ -206,14 +227,20 @@ function ProviderCard({
   theme,
   pinnedWindowId,
   onPin,
+  pillWindowId,
+  onPinPill,
+  pillOnly,
   onRefresh,
   refreshing,
 }: {
+  pillOnly: boolean;
   provider: ProviderUsage;
   now: number;
   theme: Theme;
   pinnedWindowId: string | null;
   onPin: (windowId: string) => void;
+  pillWindowId: string | null;
+  onPinPill: (windowId: string) => void;
   onRefresh: () => void;
   refreshing: boolean;
 }) {
@@ -293,6 +320,9 @@ function ProviderCard({
             theme={theme}
             pinned={pinnedWindowId === win.id}
             onPin={() => onPin(win.id)}
+            pillPinned={pillWindowId === win.id}
+            onPinPill={() => onPinPill(win.id)}
+            pillOnly={pillOnly}
           />
         ))
       )}
@@ -323,6 +353,7 @@ export function RitmoView({ theme, layout, embedded = false }: Props & { embedde
   const data = usage.data ?? null;
   const providers = data?.providers ?? [];
   const choice = pickFooterWindow(providers, config);
+  const pillChoice = pickFooterWindow(providers, config, "pill");
 
   const minutesAgo = usage.dataUpdatedAt
     ? Math.max(0, Math.floor((now - usage.dataUpdatedAt) / 60_000))
@@ -365,7 +396,10 @@ export function RitmoView({ theme, layout, embedded = false }: Props & { embedde
             now={now}
             theme={theme}
             pinnedWindowId={choice?.provider.id === provider.id ? choice.window.id : null}
-            onPin={(windowId) => save({ footer: { providerId: provider.id, windowId } })}
+            onPin={(windowId) => save({ ...config, footer: { providerId: provider.id, windowId } })}
+            pillWindowId={pillChoice?.provider.id === provider.id ? pillChoice.window.id : null}
+            onPinPill={(windowId) => save({ ...config, pill: { providerId: provider.id, windowId } })}
+            pillOnly={embedded}
             onRefresh={refresh}
             refreshing={refreshing}
           />

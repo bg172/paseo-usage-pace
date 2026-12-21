@@ -38,6 +38,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% over pace (time elapsed {{elapsed}}%)",
         pinShown: "{{label}} is shown in the bottom bar",
         pinShow: "Show {{label}} in the bottom bar",
+        pillShown: "{{label}} is shown in the session pill",
+        pillShow: "Show {{label}} in the session pill",
       },
       explain: {
         bar: "The bar starts full and empties as you use. The tick mark is where the bar should be at this point in the window if you used evenly. Green means you have margin, yellow means you are close to the tick mark, red means you are below it; the faded part is what is missing.",
@@ -103,6 +105,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% di troppo rispetto al ritmo (tempo trascorso {{elapsed}}%)",
         pinShown: "{{label}} è mostrata nella barra in fondo",
         pinShow: "Mostra {{label}} nella barra in fondo",
+        pillShown: "{{label}} è mostrata nella pillola della sessione",
+        pillShow: "Mostra {{label}} nella pillola della sessione",
       },
       explain: {
         bar: "La barra parte piena e si svuota man mano che consumi. La lineetta è dove dovrebbe arrivare la barra, a questo punto del tempo, se consumassi in modo uniforme. Verde: hai margine. Giallo: sei vicino alla lineetta. Rosso: sei sotto, e il tratto sbiadito è quello che ti manca.",
@@ -168,6 +172,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% por encima del ritmo (tiempo transcurrido {{elapsed}}%)",
         pinShown: "{{label}} se muestra en la barra de abajo",
         pinShow: "Mostrar {{label}} en la barra de abajo",
+        pillShown: "{{label}} se muestra en la píldora de la sesión",
+        pillShow: "Mostrar {{label}} en la píldora de la sesión",
       },
       explain: {
         bar: "La barra empieza llena y se vacía según consumes. La marca es donde debería estar la barra en este punto de la ventana si consumieras de forma uniforme. Verde: tienes margen. Amarillo: estás cerca de la marca. Rojo: estás por debajo, y la parte atenuada es lo que falta.",
@@ -233,6 +239,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% de trop par rapport au rythme (temps écoulé {{elapsed}}%)",
         pinShown: "{{label}} est affichée dans la barre du bas",
         pinShow: "Afficher {{label}} dans la barre du bas",
+        pillShown: "{{label}} est affichée dans la pastille de la session",
+        pillShow: "Afficher {{label}} dans la pastille de la session",
       },
       explain: {
         bar: "La barre part pleine et se vide à mesure que tu consommes. Le repère indique où devrait se trouver la barre à ce moment de la fenêtre si tu consommais de façon régulière. Vert : tu as de la marge. Jaune : tu es proche du repère. Rouge : tu es en dessous, et la partie atténuée est ce qui manque.",
@@ -298,6 +306,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% über dem Tempo (verstrichene Zeit {{elapsed}}%)",
         pinShown: "{{label}} wird in der Leiste unten angezeigt",
         pinShow: "{{label}} in der Leiste unten anzeigen",
+        pillShown: "{{label}} wird in der Sitzungs-Pille angezeigt",
+        pillShow: "{{label}} in der Sitzungs-Pille anzeigen",
       },
       explain: {
         bar: "Die Leiste beginnt voll und leert sich mit dem Verbrauch. Der Strich zeigt, wo die Leiste an diesem Punkt des Zeitraums stehen sollte, wenn du gleichmäßig verbrauchen würdest. Grün: du hast Spielraum. Gelb: du bist nah am Strich. Rot: du liegst darunter, der blasse Teil ist das, was fehlt.",
@@ -363,6 +373,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% acima do ritmo (tempo decorrido {{elapsed}}%)",
         pinShown: "{{label}} aparece na barra de baixo",
         pinShow: "Mostrar {{label}} na barra de baixo",
+        pillShown: "{{label}} aparece na pílula da sessão",
+        pillShow: "Mostrar {{label}} na pílula da sessão",
       },
       explain: {
         bar: "A barra começa cheia e esvazia conforme você consome. O traço marca onde a barra deveria estar neste ponto da janela se você consumisse de forma uniforme. Verde: você tem margem. Amarelo: está perto do traço. Vermelho: está abaixo, e a parte esmaecida é o que falta.",
@@ -428,6 +440,8 @@ export const messages = defineTranslations({
         behindPace: "ペースより{{percent}}%超過（経過時間 {{elapsed}}%）",
         pinShown: "{{label}}は下のバーに表示中",
         pinShow: "{{label}}を下のバーに表示",
+        pillShown: "{{label}}はセッションのピルに表示中",
+        pillShow: "{{label}}をセッションのピルに表示",
       },
       explain: {
         bar: "バーは満タンから始まり、利用するにつれて減ります。目盛りは、期間中に均等に使っていた場合にバーがあるべき位置です。緑は余裕あり、黄色は目盛りに近い状態、赤は目盛りを下回っている状態で、薄い部分が不足分です。",
@@ -493,6 +507,8 @@ export const messages = defineTranslations({
         behindPace: "超出节奏 {{percent}}%（已过时间 {{elapsed}}%）",
         pinShown: "{{label}} 显示在底部栏",
         pinShow: "在底部栏显示 {{label}}",
+        pillShown: "{{label}} 显示在会话胶囊中",
+        pillShow: "在会话胶囊中显示 {{label}}",
       },
       explain: {
         bar: "进度条从满格开始，随着使用而减少。刻度线表示如果均匀使用，在此时间点进度条应该在的位置。绿色表示有余量，黄色表示接近刻度线，红色表示低于刻度线，浅色部分就是差额。",
@@ -558,6 +574,8 @@ export const messages = defineTranslations({
         behindPace: "속도보다 {{percent}}% 초과 (경과 시간 {{elapsed}}%)",
         pinShown: "{{label}}을(를) 하단 막대에 표시 중",
         pinShow: "{{label}}을(를) 하단 막대에 표시",
+        pillShown: "{{label}}을(를) 세션 알약에 표시 중",
+        pillShow: "{{label}}을(를) 세션 알약에 표시",
       },
       explain: {
         bar: "막대는 가득 찬 상태에서 시작해 사용할수록 줄어듭니다. 눈금은 기간 중 이 시점에 균일하게 사용했다면 막대가 있어야 할 위치입니다. 초록은 여유가 있음, 노랑은 눈금에 가까움, 빨강은 눈금 아래이며 흐린 부분이 부족분입니다.",
@@ -623,6 +641,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% сверх темпа (прошло {{elapsed}}% времени)",
         pinShown: "{{label}} показан в нижней панели",
         pinShow: "Показать {{label}} в нижней панели",
+        pillShown: "{{label}} показан в пилюле сессии",
+        pillShow: "Показать {{label}} в пилюле сессии",
       },
       explain: {
         bar: "Полоса начинается заполненной и пустеет по мере использования. Черта показывает, где должна быть полоса в этот момент окна, если расходовать равномерно. Зелёный: есть запас. Жёлтый: вы близко к черте. Красный: вы ниже неё, а бледная часть показывает нехватку.",
@@ -688,6 +708,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% boven het tempo (verstreken tijd {{elapsed}}%)",
         pinShown: "{{label}} staat in de balk onderaan",
         pinShow: "{{label}} tonen in de balk onderaan",
+        pillShown: "{{label}} wordt getoond in de sessiepil",
+        pillShow: "{{label}} tonen in de sessiepil",
       },
       explain: {
         bar: "De balk begint vol en leegt zich naarmate je gebruikt. De streep is waar de balk op dit moment in het venster zou moeten staan als je gelijkmatig zou gebruiken. Groen: je hebt ruimte. Geel: je zit dicht bij de streep. Rood: je zit eronder, en het vage deel is wat ontbreekt.",
@@ -753,6 +775,8 @@ export const messages = defineTranslations({
         behindPace: "{{percent}}% ponad tempem (upłynęło {{elapsed}}% czasu)",
         pinShown: "{{label}} jest pokazany na dolnym pasku",
         pinShow: "Pokaż {{label}} na dolnym pasku",
+        pillShown: "{{label}} jest pokazany w pigułce sesji",
+        pillShow: "Pokaż {{label}} w pigułce sesji",
       },
       explain: {
         bar: "Pasek zaczyna się pełny i opróżnia się w miarę zużycia. Kreska pokazuje, gdzie pasek powinien być w tym momencie okna, jeśli zużywasz równomiernie. Zielony: masz zapas. Żółty: jesteś blisko kreski. Czerwony: jesteś poniżej, a wyblakła część to brakująca ilość.",
@@ -818,6 +842,8 @@ export const messages = defineTranslations({
         behindPace: "Temponun {{percent}}% üstünde (geçen süre {{elapsed}}%)",
         pinShown: "{{label}} alttaki çubukta gösteriliyor",
         pinShow: "{{label}} alttaki çubukta göster",
+        pillShown: "{{label}} oturum hapında gösteriliyor",
+        pillShow: "{{label}} oturum hapında göster",
       },
       explain: {
         bar: "Çubuk dolu başlar ve kullandıkça boşalır. Çizgi, kullanımı eşit dağıtmış olsaydın bu anda çubuğun nerede olması gerektiğini gösterir. Yeşil: payın var. Sarı: çizgiye yakınsın. Kırmızı: altındasın, soluk kısım eksik olan miktar.",

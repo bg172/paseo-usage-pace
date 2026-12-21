@@ -16,7 +16,7 @@ import {
 
 const CONFIG_PATH = join(homedir(), ".paseo", "plugin-data", "usage-pace", "config.json");
 const LEGACY_CONFIG_PATH = join(homedir(), ".paseo", "plugin-data", "ritmo-consumo", "config.json");
-const DEFAULT_CONFIG: RitmoConfig = { footer: null };
+const DEFAULT_CONFIG: RitmoConfig = { footer: null, pill: null };
 
 // Se il nuovo file non esiste e quello vecchio si, lo copia. Non cancella l'originale.
 async function migrateLegacyConfig(): Promise<void> {

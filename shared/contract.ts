@@ -52,13 +52,15 @@ export const RitmoUsageSchema = z.object({
 export type RitmoUsage = z.infer<typeof RitmoUsageSchema>;
 
 // Configurazione: quale finestra mostrare nel footer. Null vuol dire default della UI.
+const WindowPinSchema = z.object({
+  providerId: z.string().min(1),
+  windowId: z.string().min(1),
+});
+// footer = barra in fondo alla sidebar, pill = pillola sopra la chat di ogni sessione.
+// Due scelte indipendenti; pill null = segue il footer (comportamento precedente).
 export const RitmoConfigSchema = z.object({
-  footer: z
-    .object({
-      providerId: z.string().min(1),
-      windowId: z.string().min(1),
-    })
-    .nullable(),
+  footer: WindowPinSchema.nullable(),
+  pill: WindowPinSchema.nullable().default(null),
 });
 export type RitmoConfig = z.infer<typeof RitmoConfigSchema>;
 
