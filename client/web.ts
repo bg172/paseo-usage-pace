@@ -58,7 +58,7 @@ const CSS = `
 
 /** Dipinge la pillola che contiene `node`. Ritorna la pulizia, oppure null se non e' possibile. */
 /** Il bottone piu' alto tra i fratelli (salendo fino a 4 livelli: la pillola puo' avere un contenitore proprio). */
-function findTwin(pill: DomElement): { twin: DomElement | null; heights: number[] } {
+function findTwin(pill: DomElement): { twin: DomElement | null; heights: number[]; item: DomElement | null; container: DomElement | null } {
   let from: DomElement = pill;
   for (let depth = 0; depth < 4 && from.parentElement; depth += 1) {
     const parent: DomElement = from.parentElement;
@@ -67,10 +67,10 @@ function findTwin(pill: DomElement): { twin: DomElement | null; heights: number[
       .map((node) => ({ node, height: node.getBoundingClientRect().height, width: node.getBoundingClientRect().width }))
       .filter((item) => item.height > 16 && item.height <= 96 && item.width > 40)
       .sort((x, y) => y.height - x.height)[0];
-    if (found) return { twin: found.node, heights: Array.from(parent.querySelectorAll('button,[role="button"]')).filter((n) => n !== pill && !pill.contains(n) && !n.contains(pill)).map((n) => Math.round(n.getBoundingClientRect().height)) };
+    if (found) return { twin: found.node, item: from, container: parent, heights: Array.from(parent.querySelectorAll('button,[role="button"]')).filter((n) => n !== pill && !pill.contains(n) && !n.contains(pill)).map((n) => Math.round(n.getBoundingClientRect().height)) };
     from = parent;
   }
-  return { twin: null, heights: [] };
+  return { twin: null, heights: [], item: null, container: null };
 }
 
 export function paintPill(node: unknown, colors: readonly [string, string, string], onReport?: (message: string) => void): (() => void) | null {
@@ -101,7 +101,8 @@ export function paintPill(node: unknown, colors: readonly [string, string, strin
   // alto, dal bottone reale. Si riapplica ogni secondo perche' l'app puo' ridisegnare il pulsante (e perche' alla
   // prima passata il layout puo' non essere pronto). Se le misure sono gia' uguali non si tocca nulla.
   const OWN = ["height", "min-height", "max-height", "box-sizing", "border-radius", "--up-fs", "align-items", "align-self"];
-  const read = (node: DomElement) => (globalThis as unknown as { getComputedStyle?(node: DomElement): { borderRadius: string; fontSize: string; height: string; boxSizing: string } }).getComputedStyle?.(node);
+  const read = (node: DomElement) => (globalThis as unknown as { getComputedStyle?(node: DomElement): { borderRadius: string; fontSize: string; height: string; boxSizing: string; display: string } }).getComputedStyle?.(node);
+  let orderedItem: DomElement | null = null;
   let lastSignature = "";
   let lastLogAt = 0;
   const log = (message: string) => {
@@ -112,10 +113,21 @@ export function paintPill(node: unknown, colors: readonly [string, string, strin
     onReport(message);
   };
   const sync = () => {
-    const { twin, heights } = findTwin(pill);
+    const { twin, heights, item, container } = findTwin(pill);
+    // Sempre a sinistra della riga: il contenitore diretto della pillola passa davanti con `order:-1` (CSS flex), qualunque
+    // sia il numero di bottoni che l'app aggiunge o toglie. Si riapplica ogni secondo; l'ordine DOM di React non si tocca.
+    let ordered = "no-row";
+    if (item && container) {
+      const display = read(container)?.display ?? "";
+      if (display.includes("flex")) {
+        item.style.setProperty("order", "-1", "important");
+        orderedItem = item;
+        ordered = "first";
+      } else ordered = `not-flex(${display})`;
+    }
     const mine = read(pill);
     const own = pill.getBoundingClientRect().height;
-    const head = `web pill h=${Math.round(own)} css=${mine?.height ?? "?"} box=${mine?.boxSizing ?? "?"} r=${mine?.borderRadius ?? "?"} fs=${mine?.fontSize ?? "?"} parentH=${Math.round(pill.parentElement?.getBoundingClientRect().height ?? 0)} cands=[${heights.join(",")}]`;
+    const head = `web pill h=${Math.round(own)} css=${mine?.height ?? "?"} box=${mine?.boxSizing ?? "?"} r=${mine?.borderRadius ?? "?"} fs=${mine?.fontSize ?? "?"} order=${ordered} parentH=${Math.round(pill.parentElement?.getBoundingClientRect().height ?? 0)} cands=[${heights.join(",")}]`;
     if (!twin) return log(`${head} twin=none applied=none (no sibling button found)`);
     const wanted = twin.getBoundingClientRect().height;
     const css = read(twin);
@@ -137,6 +149,7 @@ export function paintPill(node: unknown, colors: readonly [string, string, strin
 
   return () => {
     clearInterval(timer);
+    orderedItem?.style.removeProperty("order");
     for (const name of OWN) pill.style.removeProperty(name);
     mesh.remove();
     pill.removeAttribute(ATTR);

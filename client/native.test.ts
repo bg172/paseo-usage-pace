@@ -64,5 +64,8 @@ test("a 22 px pill is still found and takes the height of the neighbouring subag
   row.children.push(button);
   const result = paintNativePill(anchor, "#14141a");
   assert.deepEqual(result.frame, { left: -9, top: -3, width: 128, height: 32 });
-  assert.deepEqual(pill.writes, [{ height: 32, minHeight: 32, borderRadius: 16 }]);
+  assert.deepEqual(pill.writes[0], { height: 32, minHeight: 32, borderRadius: 16 });
+  // Ordine: la pillola passa a sinistra (x 16) e il bottone scorre a destra della sua larghezza (128) piu' lo spazio (2).
+  assert.deepEqual(pill.writes[1], { transform: [{ translateX: -102 }] });
+  assert.deepEqual(button.writes, [{ transform: [{ translateX: 130 }] }]);
 });
