@@ -32,3 +32,11 @@ test("pastello: stessa tinta, luminosita' vicina al bianco", () => {
 test("trasparente: stessa tinta, alfa zero", () => {
   assert.equal(clear("hsl(142, 69%, 77%)"), "hsla(142, 69%, 77%, 0)");
 });
+
+test("contrastRatio: light text on calm green is too weak, dark text is fine", async () => {
+  const { contrastRatio, paceColor } = await import("./pace.ts");
+  const green = paceColor(-10);
+  assert.ok((contrastRatio("#e5e5e5", green) ?? 99) < 4.5);
+  assert.ok((contrastRatio("#14141a", green) ?? 0) >= 4.5);
+  assert.equal(contrastRatio("transparent", green), null);
+});

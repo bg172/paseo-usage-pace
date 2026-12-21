@@ -94,3 +94,45 @@ export function formatRemaining(resetsAt: string, nowMs: number): string {
   if (hours > 0) return `${hours}h ${minutes}m`;
   return `${minutes}m`;
 }
+
+/** Colore CSS (#rgb, #rrggbb, rgb(), rgba(), hsl()) in [r,g,b] 0-255, oppure null se non lo capisce. */
+export function parseColor(input: string): [number, number, number] | null {
+  const text = input.trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})([0-9a-f]{2})?$/.exec(text);
+  if (hex) {
+    const h = hex[1] as string;
+    const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h;
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
+  }
+  const nums = (text.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  if (text.startsWith("rgb") && nums.length >= 3) return [nums[0] as number, nums[1] as number, nums[2] as number];
+  if (text.startsWith("hsl") && nums.length >= 3) {
+    const h = (((nums[0] as number) % 360) + 360) % 360;
+    const s = (nums[1] as number) / 100;
+    const l = (nums[2] as number) / 100;
+    const a = s * Math.min(l, 1 - l);
+    const f = (n: number) => {
+      const k = (n + h / 30) % 12;
+      return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+    };
+    return [f(0), f(8), f(4)];
+  }
+  return null;
+}
+
+const luminance = ([r, g, b]: [number, number, number]) => {
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+
+/** Rapporto di contrasto WCAG tra due colori CSS, oppure null se uno non si legge. */
+export function contrastRatio(a: string, b: string): number | null {
+  const ca = parseColor(a);
+  const cb = parseColor(b);
+  if (!ca || !cb) return null;
+  const [hi, lo] = [luminance(ca), luminance(cb)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}

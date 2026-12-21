@@ -38,7 +38,7 @@ const MIN_PILL_HEIGHT = 16;
 const describe = (rect: Rect | undefined) =>
   rect ? `${Math.round(rect.x)},${Math.round(rect.y)} ${Math.round(rect.width)}x${Math.round(rect.height)}` : "?";
 
-export function paintNativePill(node: unknown, textColor: string): NativePaint {
+export function paintNativePill(node: unknown, textColor: string | null): NativePaint {
   try {
     const anchor = node as NativeNode | null;
     const own = anchor?.getBoundingClientRect?.();
@@ -78,7 +78,7 @@ export function paintNativePill(node: unknown, textColor: string): NativePaint {
     const slot = wrappers[wrappers.length - 1] ?? anchor;
     const siblings = Array.from(pill.children ?? []);
     for (const sibling of siblings) {
-      if (sibling !== slot) sibling.setNativeProps?.({ style: { color: textColor } });
+      if (sibling !== slot && textColor) sibling.setNativeProps?.({ style: { color: textColor } });
     }
     return {
       frame: { left: rect.x - own.x, top: rect.y - own.y, width: rect.width, height },

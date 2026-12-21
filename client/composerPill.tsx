@@ -9,7 +9,7 @@ import { Icon, Modal } from "@getpaseo/plugin/client/ui";
 import type { PluginText } from "@getpaseo/plugin";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Platform, View } from "react-native";
-import { formatRemaining, meshColors, paceColor, paceFor } from "../shared/pace";
+import { contrastRatio, formatRemaining, meshColors, paceColor, paceFor } from "../shared/pace";
 import { paintReportRpc, ritmoConfigGetRpc, ritmoUsageRpc } from "../shared/contract";
 import { messages } from "./i18n";
 import { MeshFill } from "./MeshFill";
@@ -55,7 +55,14 @@ function ProviderIcon({ svg, size, color }: { svg: string | null; size: number; 
 function PaceIcon({ color, iconSvg, size, fallback }: { color: string | null; iconSvg: string | null; size: number; fallback: string }) {
   const anchor = useRef<View>(null);
   const [painted, setPainted] = useState(false);
-  const frame = useNativeFrame(anchor, color);
+  // Telefono: il testo ha il colore che l'app da' al bottone (props.color, lo stesso del bottone "N subagent"
+  // accanto: segue tema chiaro e scuro). Il fondo verde pieno solo se quel testo vi resta leggibile (contrasto >= 4.5);
+  // altrimenti la pillola ha l'aspetto della gemella (fondo e bordo dell'app) e il verde resta nel tondino dell'icona.
+  const native = Platform.OS !== "web";
+  const solid = !native || (color !== null && (contrastRatio(fallback, color) ?? 0) >= 4.5);
+  const textColor = native ? fallback : PILL_TEXT;
+  const nativeFrame = useNativeFrame(anchor, color, native ? fallback : PILL_TEXT, native && solid);
+  const frame = solid ? nativeFrame : null;
   useLayoutEffect(() => {
     const undo = color ? paintPill(anchor.current, meshColors(color)) : null;
     setPainted(undo !== null);
@@ -76,21 +83,21 @@ function PaceIcon({ color, iconSvg, size, fallback }: { color: string | null; ic
       ) : null}
       {/* View propria con zIndex: il logo resta sopra il fondo. */}
       <View style={{ zIndex: 1 }}>
-        <ProviderIcon svg={iconSvg} size={orb ? 10 : size} color={color ? PILL_TEXT : fallback} />
+        <ProviderIcon svg={iconSvg} size={orb ? 10 : size} color={!color ? fallback : orb ? PILL_TEXT : textColor} />
       </View>
     </View>
   );
 }
 
 /** Solo telefoni: riapplica ogni secondo, perche' un ridisegno dell'app puo' rimettere il ritaglio. */
-function useNativeFrame(anchor: RefObject<View | null>, color: string | null): PillFrame | null {
+function useNativeFrame(anchor: RefObject<View | null>, color: string | null, textColor: string | null, fill: boolean): PillFrame | null {
   const report = useRpc(paintReportRpc);
   const [frame, setFrame] = useState<PillFrame | null>(null);
   useEffect(() => {
     if (Platform.OS === "web" || !color) return;
     let lastReport = "";
     const apply = () => {
-      const result = paintNativePill(anchor.current, PILL_TEXT);
+      const result = paintNativePill(anchor.current, fill ? textColor : null);
       setFrame((current) => (JSON.stringify(current) === JSON.stringify(result.frame) ? current : result.frame));
       if (lastReport !== result.report) {
         lastReport = result.report;
@@ -103,7 +110,7 @@ function useNativeFrame(anchor: RefObject<View | null>, color: string | null): P
       clearTimeout(first);
       clearInterval(timer);
     };
-  }, [anchor, color, report]);
+  }, [anchor, color, fill, textColor, report]);
   return color ? frame : null;
 }
 
