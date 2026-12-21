@@ -7,6 +7,7 @@ import { formatRemaining, paceFor } from "../shared/pace";
 import { messages } from "./i18n";
 import { PaceBar } from "./PaceBar";
 import {
+  periodLetter,
   pickFooterWindow,
   useNow,
   useRitmoConfig,
@@ -57,7 +58,8 @@ function RitmoFooterItem({ theme, openScreen }: PluginSidebarItemProps) {
       : null;
   // Si mostra quanto RIMANE (la barra si svuota), non quanto e' stato consumato.
   const remainingPct = used === null ? null : Math.round(Math.max(0, 100 - used));
-  const remainingLabel = remainingPct === null ? t("common.noData") : `${remainingPct}%`;
+  const prefix = win && periodLetter(win) ? `${periodLetter(win)}: ` : "";
+  const remainingLabel = remainingPct === null ? t("common.noData") : `${prefix}${remainingPct}%`;
   const providerName = choice?.provider.name ?? t("footer.fallbackProvider");
 
   let detail = "";

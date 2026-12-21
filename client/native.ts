@@ -30,6 +30,19 @@ export interface NativePaint {
   report: string;
 }
 
+/** Altezza della pillola dopo averla assottigliata. */
+// 22 tagliava il quarto superiore del testo sul telefono (21 dicembre 2026): 28 con margine verticale 2.
+export const SLIM_HEIGHT = 22;
+/** Spinta verso il basso del testo (stessa dimensione, un po' piu' in basso). */
+export const TEXT_DROP = 0;
+/** Spinta verso l'alto del testo (screenshot 21 dicembre 2026: con drop 5 il testo era ~3.5 dp sotto il centro). */
+export const TEXT_LIFT = 2;
+/** Spazio tolto sopra la pillola. 8 tagliava il bordo superiore dell'ovale sul telefono (21 dicembre 2026): la riga saliva sotto l'area della chat. */
+export const TIGHTEN_TOP = 0;
+
+/** Margine orizzontale interno della pillola assottigliata. */
+export const SLIM_PAD = 6;
+
 const describe = (rect: Rect | undefined) =>
   rect ? `${Math.round(rect.x)},${Math.round(rect.y)} ${Math.round(rect.width)}x${Math.round(rect.height)}` : "?";
 
@@ -59,13 +72,20 @@ export function paintNativePill(node: unknown, textColor: string): NativePaint {
       return { frame: null, report };
     }
     for (const wrapper of wrappers) wrapper.setNativeProps!({ style: { overflow: "visible" } });
+    // Pillola piu' sottile (richiesta dell'utente, 21 dicembre 2026). Si riapplica ogni secondo.
+    const height = Math.min(rect.height, SLIM_HEIGHT);
+    pill.setNativeProps?.({ style: { height, minHeight: 0, paddingTop: TEXT_DROP, paddingBottom: TEXT_LIFT, justifyContent: "center", alignItems: "center", paddingLeft: SLIM_PAD, paddingRight: SLIM_PAD, columnGap: 4 } });
     const slot = wrappers[wrappers.length - 1] ?? anchor;
+    // Riga che contiene la pillola: niente padding verticale e sale verso la chat.
+    const row = pill.parentElement;
+    pill.setNativeProps?.({ style: { marginTop: 0, marginBottom: 0 } });
+    row?.setNativeProps?.({ style: { paddingTop: 0, paddingBottom: 0, marginTop: TIGHTEN_TOP === 0 ? 0 : -TIGHTEN_TOP } });
     const siblings = Array.from(pill.children ?? []);
     for (const sibling of siblings) {
-      if (sibling !== slot) sibling.setNativeProps?.({ style: { color: textColor } });
+      if (sibling !== slot) sibling.setNativeProps?.({ style: { color: textColor, lineHeight: 16, includeFontPadding: false, textAlignVertical: "center", marginTop: 0, marginBottom: 0 } });
     }
     return {
-      frame: { left: rect.x - own.x, top: rect.y - own.y, width: rect.width, height: rect.height },
+      frame: { left: rect.x - own.x, top: rect.y - own.y, width: rect.width, height },
       report: `${report} painted ${Math.round(rect.width)}x${Math.round(rect.height)} figli ${siblings.length}`,
     };
   } catch (error) {

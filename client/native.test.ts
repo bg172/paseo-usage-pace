@@ -32,10 +32,11 @@ test("iPhone 0.21 extra icon wrappers do not hide the full pill background", () 
   const label = node(248, 727, 64, 14);
   nest(label, pill);
   const result = paintNativePill(anchor, "#14141a");
-  assert.deepEqual(result.frame, { left: -13, top: -9, width: 112, height: 32 });
+  assert.deepEqual(result.frame, { left: -13, top: -9, width: 112, height: 22 });
+  assert.deepEqual(pill.writes, [{ height: 22, minHeight: 0, paddingTop: 0, paddingBottom: 2, justifyContent: "center", alignItems: "center", paddingLeft: 6, paddingRight: 6, columnGap: 4 }, { marginTop: 0, marginBottom: 0 }]);
   assert.deepEqual(inner.writes, [{ overflow: "visible" }]);
   assert.deepEqual(slot.writes, [{ overflow: "visible" }]);
-  assert.deepEqual(label.writes, [{ color: "#14141a" }]);
+  assert.deepEqual(label.writes, [{ color: "#14141a", lineHeight: 16, includeFontPadding: false, textAlignVertical: "center", marginTop: 0, marginBottom: 0 }]);
 });
 
 test("older native hierarchy still paints the pill", () => {

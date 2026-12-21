@@ -27,11 +27,19 @@ export const RED_START = (20 / 300) * 100;
  * a RED_START punti di eccesso; oltre comincia a diventare rosso, rosso pieno a 2 x RED_START.
  * Si interpola la tinta (HSL), cosi' i passaggi restano saturi.
  */
+/** Mesh animato nella pillola della sessione: spento (richiesta dell'utente, 21 dicembre 2026: «effetto luminoso»), resta il fondo pastello piatto. */
+export const PILL_GLOW = false;
+
+const GREEN_HUE = 142;
+// Un solo verde per sidebar, schermata e pillola (richiesta dell'utente, 21 dicembre 2026).
+const GREEN = { sat: 64, light: 38 };
+
 export function paceColor(diffPct: number): string {
-  if (diffPct <= 0) return "hsl(142, 69%, 45%)";
+  const green = GREEN;
+  if (diffPct <= 0) return `hsl(${GREEN_HUE}, ${green.sat}%, ${green.light}%)`;
   if (diffPct <= RED_START) {
     const t = diffPct / RED_START;
-    return `hsl(${Math.round(142 - t * 94)}, ${Math.round(69 + t * 27)}%, ${Math.round(45 + t * 8)}%)`;
+    return `hsl(${Math.round(GREEN_HUE - t * (GREEN_HUE - 48))}, ${Math.round(green.sat + t * (96 - green.sat))}%, ${Math.round(green.light + t * (53 - green.light))}%)`;
   }
   const t = clamp((diffPct - RED_START) / RED_START, 0, 1);
   return `hsl(${Math.round(48 - t * 48)}, ${Math.round(96 - t * 12)}%, ${Math.round(53 + t * 7)}%)`;
@@ -51,7 +59,9 @@ export function clear(color: string): string {
 /** Tre tinte vicine per il mesh gradient: il colore del ritmo, una verso il verde, una verso il rosso. */
 export function meshColors(color: string): [string, string, string] {
   const hue = Number(color.slice(4).split(",")[0]);
-  const at = (shift: number, light: number) => `hsl(${(hue + shift + 360) % 360}, 90%, ${light}%)`;
+  // Le macchie vicine seguono la saturazione del colore (verde calmo = macchie calme), al massimo 90%.
+  const sat = Math.min(90, Number.parseFloat(color.split(",")[1] ?? "90") + 10);
+  const at = (shift: number, light: number) => `hsl(${(hue + shift + 360) % 360}, ${sat}%, ${light}%)`;
   return [color, at(28, 62), at(-24, 50)];
 }
 

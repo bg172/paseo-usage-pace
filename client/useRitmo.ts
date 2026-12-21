@@ -125,6 +125,15 @@ export function pickFooterWindow(
   return null;
 }
 
+/** Prefisso del periodo davanti alla percentuale della pillola: "5h" sessione (fino a 1 giorno), W settimana, M mese. */
+export function periodLetter(win: UsageWindow): string {
+  const sec = win.durationSec;
+  if (sec === null) return "";
+  if (sec <= 86400) return sec % 3600 === 0 ? `${sec / 3600}h` : `${Math.round(sec / 3600)}h`;
+  if (sec <= 8 * 86400) return "W";
+  return "M";
+}
+
 /** Etichetta breve della durata: "5h", "7d". Senza durata, la prima parola dell'etichetta. */
 export function windowTag(win: UsageWindow): string {
   const sec = win.durationSec;

@@ -16,7 +16,7 @@ import { MeshFill } from "./MeshFill";
 import { paintNativePill, type PillFrame } from "./native";
 import { RitmoView } from "./RitmoView";
 import { setPillRefresh } from "./pillRefresh";
-import { pickFooterWindow, windowTag } from "./useRitmo";
+import { periodLetter, pickFooterWindow, windowTag } from "./useRitmo";
 import { paintPill, PILL_TEXT } from "./web";
 
 // Pillola sopra il box della chat di ogni agente: "63% 3d 4h" (rimanente e tempo al rinnovo della finestra
@@ -164,7 +164,7 @@ export function contributeComposerPill(client: PluginClientContext): () => void 
       const remaining = choice?.window.remainingPct ?? null;
       label =
         choice && remaining !== null
-          ? `${Math.round(remaining)}% ${
+          ? `${periodLetter(choice.window) ? `${periodLetter(choice.window)}: ` : ""}${Math.round(remaining)}% ${
               // Tempo che manca al rinnovo; la durata della finestra ("7d") solo se non c'è la data.
               choice.window.resetsAt
                 ? formatRemaining(choice.window.resetsAt, Date.now())

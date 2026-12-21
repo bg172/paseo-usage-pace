@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, View } from "react-native";
-import { clear, meshColors, pastel } from "../shared/pace";
+import { PILL_GLOW, clear, meshColors, pastel } from "../shared/pace";
 
 // Mesh gradient organico per i telefoni nativi (richiesta dell'utente, 5 dicembre 2026): stessi
 // colori pastello del web. Niente Skia nei plugin: tre macchie a gradiente radiale che sfuma a
@@ -53,8 +53,8 @@ export function MeshFill({ width, height, color }: { width: number; height: numb
   const colors = meshColors(color).map(pastel);
   const blob = height * 2;
   return (
-    <View style={{ width, height, borderRadius: height / 2, overflow: "hidden", backgroundColor: colors[0] }}>
-      {BLOBS.map((spec, index) => {
+    <View style={{ width, height, borderRadius: height / 2, overflow: "hidden", backgroundColor: PILL_GLOW ? colors[0] : color }}>
+      {(PILL_GLOW ? BLOBS : []).map((spec, index) => {
         const tint = colors[(index + 1) % 3] as string;
         return (
           <Animated.View
