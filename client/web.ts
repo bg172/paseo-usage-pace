@@ -9,6 +9,8 @@ import { PILL_GLOW } from "../shared/pace";
 
 interface DomElement {
   closest(selector: string): DomElement | null;
+  querySelectorAll(selector: string): ArrayLike<DomElement>;
+  contains(other: DomElement): boolean;
   parentElement: DomElement | null;
   children: ArrayLike<DomElement>;
   getBoundingClientRect(): { width: number; height: number };
@@ -20,7 +22,7 @@ interface DomElement {
   className: string;
   id: string;
   textContent: string;
-  style: { setProperty(name: string, value: string): void; removeProperty(name: string): void };
+  style: { setProperty(name: string, value: string, priority?: string): void; removeProperty(name: string): void };
 }
 
 interface DomDocument {
@@ -42,6 +44,7 @@ const pastel = (index: number) => `color-mix(in srgb,var(--c${index}) 42%,white)
 const CSS = `
 [${ATTR}]{position:relative;isolation:isolate;overflow:hidden}
 [${ATTR}]>:not(.${MESH}),[${ATTR}]>:not(.${MESH}) *{color:${PILL_TEXT}!important}
+[${ATTR}][style*="--up-fs"]>:not(.${MESH}),[${ATTR}][style*="--up-fs"]>:not(.${MESH}) *{font-size:var(--up-fs)!important}
 .${MESH}{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;background:${PILL_GLOW ? pastel(0) : "var(--c0)"}}
 .${MESH}>i{position:absolute;width:70%;height:170%;border-radius:50%;filter:blur(7px);will-change:transform}
 .${MESH}>i:nth-child(1){background:${pastel(1)};left:-20%;top:-90%;animation:usage-pace-a 7s ease-in-out infinite alternate}
@@ -54,6 +57,22 @@ const CSS = `
 `;
 
 /** Dipinge la pillola che contiene `node`. Ritorna la pulizia, oppure null se non e' possibile. */
+/** Il bottone piu' alto tra i fratelli (salendo fino a 4 livelli: la pillola puo' avere un contenitore proprio). */
+function findTwin(pill: DomElement): DomElement | null {
+  let from: DomElement = pill;
+  for (let depth = 0; depth < 4 && from.parentElement; depth += 1) {
+    const parent: DomElement = from.parentElement;
+    const found = Array.from(parent.querySelectorAll('button,[role="button"]'))
+      .filter((node) => node !== pill && !pill.contains(node) && !node.contains(pill))
+      .map((node) => ({ node, height: node.getBoundingClientRect().height, width: node.getBoundingClientRect().width }))
+      .filter((item) => item.height > 16 && item.height <= 96 && item.width > 40)
+      .sort((x, y) => y.height - x.height)[0];
+    if (found) return found.node;
+    from = parent;
+  }
+  return null;
+}
+
 export function paintPill(node: unknown, colors: readonly [string, string, string]): (() => void) | null {
   if (Platform.OS !== "web") return null;
   const doc = (globalThis as unknown as { document?: DomDocument }).document;
@@ -78,24 +97,30 @@ export function paintPill(node: unknown, colors: readonly [string, string, strin
   pill.setAttribute(ATTR, "");
   pill.prepend(mesh);
 
-  // Gemella del bottone "N subagent": se l'altezza differisce, copia altezza e raggio dal bottone reale.
-  // Se sono gia' uguali (design originale) non si tocca nulla.
-  const copied: string[] = [];
-  const twin = Array.from(pill.parentElement?.children ?? []).find((node) => node !== pill && node.getBoundingClientRect().width > 40 && node.getBoundingClientRect().height > 16);
-  if (twin) {
-    const own = pill.getBoundingClientRect().height;
+  // Gemella dei bottoni accanto ("N heartbeat", "N subagent"): altezza, raggio e corpo del testo copiati dal piu'
+  // alto, dal bottone reale. Si riapplica ogni secondo perche' l'app puo' ridisegnare il pulsante (e perche' alla
+  // prima passata il layout puo' non essere pronto). Se le misure sono gia' uguali non si tocca nulla.
+  const OWN = ["height", "min-height", "border-radius", "--up-fs", "align-items"];
+  const sync = () => {
+    const twin = findTwin(pill);
+    if (!twin) return;
     const wanted = twin.getBoundingClientRect().height;
+    const own = pill.getBoundingClientRect().height;
+    const css = (globalThis as unknown as { getComputedStyle?(node: DomElement): { borderRadius: string; fontSize: string } }).getComputedStyle?.(twin);
     if (Math.abs(own - wanted) > 1) {
-      const radius = (globalThis as unknown as { getComputedStyle?(node: DomElement): { borderRadius: string } }).getComputedStyle?.(twin).borderRadius;
-      for (const [name, value] of [["height", `${wanted}px`], ["min-height", `${wanted}px`], ...(radius ? [["border-radius", radius]] : [])] as const) {
-        pill.style.setProperty(name, value);
-        copied.push(name);
-      }
+      pill.style.setProperty("height", `${wanted}px`, "important");
+      pill.style.setProperty("min-height", `${wanted}px`, "important");
+      pill.style.setProperty("align-items", "center", "important");
+      if (css?.borderRadius) pill.style.setProperty("border-radius", css.borderRadius, "important");
+      if (css?.fontSize) pill.style.setProperty("--up-fs", css.fontSize);
     }
-  }
+  };
+  sync();
+  const timer = setInterval(sync, 1000);
 
   return () => {
-    for (const name of copied) pill.style.removeProperty(name);
+    clearInterval(timer);
+    for (const name of OWN) pill.style.removeProperty(name);
     mesh.remove();
     pill.removeAttribute(ATTR);
   };

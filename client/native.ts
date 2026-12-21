@@ -65,11 +65,20 @@ export function paintNativePill(node: unknown, textColor: string | null): Native
     }
     for (const wrapper of wrappers) wrapper.setNativeProps!({ style: { overflow: "visible" } });
     // Gemella del bottone "N subagent" accanto: stessa altezza e ovale pieno, letti dal nodo reale (non costanti).
-    const twin = Array.from(pill.parentElement?.children ?? []).find((node) => {
-      if (node === pill) return false;
-      const box = node.getBoundingClientRect?.();
-      return !!box && box.height >= MIN_PILL_HEIGHT && box.height <= 56 && box.width > 40;
-    });
+    // Il fratello piu' alto (sale fino a 3 livelli: la pillola puo' stare in un contenitore proprio).
+    let twin: NativeNode | undefined;
+    let from: NativeNode = pill;
+    for (let depth = 0; depth < 3 && !twin && from.parentElement; depth += 1) {
+      const parent: NativeNode = from.parentElement;
+      const mine = from;
+      const tallest = Array.from(parent.children ?? [])
+        .filter((node) => node !== mine)
+        .map((node) => ({ node, box: node.getBoundingClientRect?.() }))
+        .filter((item): item is { node: NativeNode; box: Rect } => !!item.box && item.box.height >= MIN_PILL_HEIGHT && item.box.height <= 96 && item.box.width > 40)
+        .sort((x, y) => y.box.height - x.box.height)[0];
+      twin = tallest?.node;
+      from = parent;
+    }
     const twinHeight = twin?.getBoundingClientRect?.().height;
     const height = twinHeight ?? rect.height;
     if (twinHeight !== undefined && Math.abs(twinHeight - rect.height) > 0.5) {
